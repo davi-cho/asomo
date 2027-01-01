@@ -1,0 +1,542 @@
+:root {
+  color-scheme: light dark;
+  --back: light-dark(#f6f6f9, #1a1a1f);
+  --side: light-dark(#ececf2, #141418);
+  --panel: light-dark(#ffffff, #232329);
+  --control: light-dark(#ffffff, #2c2c34);
+  --hover: light-dark(#e0e0e9, #212128);
+  --selected: light-dark(#d5d8f3, #33344a);
+  --line: light-dark(#e2e2e9, #33333c);
+  --edge: light-dark(#8b8b99, #72727f);
+  --text: light-dark(#1c1c22, #ededf2);
+  --soft: light-dark(#5c5c69, #ababb8);
+  --accent: light-dark(#4450c4, #98a3ff);
+  --on-accent: light-dark(#ffffff, #15151b);
+  --danger: light-dark(#b3261e, #ff9088);
+  --warning: light-dark(#8a4b00, #f2b866);
+  --notice: light-dark(#e6e8fa, #292b41);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden],
+:is(#added, #message, #hint, small):empty {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 264px 1fr;
+  font:
+    14px / 1.45 system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--back);
+}
+
+/* The first time there is nothing to choose from. */
+body.empty {
+  grid-template-columns: 1fr;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+
+.warning {
+  color: var(--warning);
+}
+
+.error {
+  color: var(--danger);
+}
+
+input:not([type="checkbox"]),
+select,
+button {
+  font: inherit;
+  color: inherit;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--control);
+}
+
+input:not([type="checkbox"]) {
+  width: 100%;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+input::placeholder {
+  color: var(--soft);
+}
+
+select {
+  text-overflow: ellipsis;
+}
+
+button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.main {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.danger.full {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-accent);
+}
+
+:is(.main, .danger.full):hover {
+  background: color-mix(in srgb, currentcolor 14%, var(--fill, var(--accent)));
+}
+
+.danger.full {
+  --fill: var(--danger);
+}
+
+.space {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Sidebar */
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  background: var(--side);
+  min-height: 0;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+  padding-right: 6px;
+  border-radius: 8px;
+}
+
+li .item {
+  flex: 1;
+  min-width: 0;
+}
+
+.quick {
+  flex: none;
+  padding: 4px 9px;
+  border-color: transparent;
+  background: none;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+li:has(> [aria-current="true"]) {
+  background: var(--selected);
+}
+
+li:has(> [aria-current="true"]) .quick {
+  color: var(--text);
+}
+
+.item[aria-current="true"] {
+  background: var(--selected);
+  font-weight: 600;
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+.item canvas,
+.glyph {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.glyph {
+  padding: 2px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The end of a long name may be what tells two websites apart. */
+.item .label {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.item.stopped canvas {
+  opacity: 0.45;
+}
+
+.item small {
+  font-weight: 400;
+}
+
+/* Settings of a website */
+
+form,
+main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.page {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 24px max(24px, 50% - 310px) 32px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+#icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+/* The icon of the website is not known until it loads. */
+#icon.unknown {
+  border: 2px dashed var(--edge);
+  border-radius: 10px;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+#subtitle {
+  color: var(--soft);
+}
+
+h2 {
+  margin: 0 2px 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+section {
+  margin-bottom: 22px;
+}
+
+#added,
+#no-tray {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--notice);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 50px;
+  padding: 7px 14px;
+}
+
+.row:not([hidden]) ~ .row {
+  border-top: 1px solid var(--line);
+}
+
+.row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.row > .control {
+  width: 54%;
+  flex: none;
+}
+
+.control > small {
+  margin-top: 4px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.notice {
+  padding-left: 32px;
+}
+
+[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--edge);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: translate 0.15s;
+}
+
+[type="checkbox"]:checked {
+  background: var(--accent);
+}
+
+[type="checkbox"]:checked::before {
+  translate: 16px;
+  background: var(--on-accent);
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 61px;
+  padding: 12px max(24px, 50% - 310px);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+#message {
+  font-weight: 600;
+}
+
+/* Adding a website only asks for what is needed. */
+
+#picture {
+  display: none;
+}
+
+.adding .later,
+.adding #open,
+.adding #icon {
+  display: none;
+}
+
+.adding {
+  align-self: center;
+  justify-self: center;
+  width: min(440px, 100% - 48px);
+  max-height: 100%;
+}
+
+.adding .page {
+  flex: 0 1 auto;
+  padding: 24px 4px 4px;
+}
+
+.adding header {
+  margin-bottom: 16px;
+}
+
+.adding h1 {
+  font-size: 22px;
+}
+
+.adding .card {
+  border: none;
+  background: none;
+}
+
+.adding section {
+  margin-bottom: 0;
+}
+
+.adding .row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.adding .row ~ .row {
+  border: none !important;
+}
+
+.adding .row > .control {
+  width: 100%;
+}
+
+.adding .row label {
+  font-weight: 600;
+}
+
+.adding footer {
+  padding: 8px 4px 24px;
+  border: none;
+  background: none;
+}
+
+.empty #picture {
+  display: block;
+  width: 260px;
+  margin: 0 auto 24px;
+}
+
+.empty header {
+  text-align: center;
+}
+
+.empty #subtitle {
+  margin-top: 6px;
+}
+
+#picture .window {
+  fill: var(--panel);
+  stroke: var(--edge);
+}
+
+#picture path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+#picture .detail {
+  stroke: var(--line);
+}
+
+#picture .link {
+  stroke: var(--accent);
+}
+
+#picture .other {
+  fill: var(--edge);
+}
+
+#picture .chosen {
+  fill: var(--accent);
+}
+
+#picture text {
+  fill: var(--soft);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  body {
+    grid-template-columns: 190px 1fr;
+  }
+
+  .page,
+  footer {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-height: 560px) {
+  .empty #picture {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

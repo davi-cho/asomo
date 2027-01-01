@@ -1,0 +1,42 @@
+# Real desktops to try Asomo by hand. See docs/development.md.
+
+ROOT = File.expand_path("../..", __dir__)
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/trixie64"
+
+  # Refresh with `vagrant rsync` after building. The machine has no Node.js, like most desktops.
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+  config.vm.synced_folder ROOT, "/home/vagrant/asomo", type: "rsync",
+    rsync__exclude: [".git/", ".vagrant/", ".env*"],
+    # The default follows links, which breaks the dependencies installed by pnpm.
+    rsync__args: ["--archive", "--delete", "--compress"]
+
+  config.vm.provider :libvirt do |libvirt|
+    libvirt.default_prefix = "asomo-"
+    libvirt.cpus = 4
+    libvirt.memory = 4096
+    libvirt.graphics_type = "spice"
+    libvirt.video_type = "virtio"
+    # Absolute positions, so that tests can click on a point of the screen.
+    libvirt.input type: "tablet", bus: "usb"
+  end
+
+  config.vm.define "kde" do |kde|
+    kde.vm.hostname = "asomo-kde"
+    kde.vm.provision "shell", path: "kde.sh"
+  end
+
+  config.vm.define "gnome" do |gnome|
+    gnome.vm.hostname = "asomo-gnome"
+    gnome.vm.provision "shell", path: "gnome.sh", reboot: true
+  end
+
+  config.vm.define "ubuntu" do |ubuntu|
+    ubuntu.vm.box = "cloud-image/ubuntu-24.04"
+    ubuntu.vm.hostname = "asomo-ubuntu"
+    # The image is as small as its files.
+    ubuntu.vm.provider(:libvirt) { |libvirt| libvirt.machine_virtual_size = 20 }
+    ubuntu.vm.provision "shell", path: "ubuntu.sh", reboot: true
+  end
+end

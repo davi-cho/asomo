@@ -1,0 +1,7 @@
+[desktop]
+backend = "auto"
+
+[defaults]
+decoration = "native"
+close_action = "hide"
+start_hidden = false

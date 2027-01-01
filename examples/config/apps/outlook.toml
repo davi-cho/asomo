@@ -1,0 +1,18 @@
+[app]
+id = "outlook"
+name = "Outlook"
+url = "https://outlook.cloud.microsoft"
+
+[profile]
+name = "work"
+
+[tray]
+icon = "https://res.cdn.office.net/assets/mail/pwa/v1/pngs/apple-touch-icon.png"
+
+[notifications]
+desktop = true
+restore_on_click = true
+title_badge = true
+
+[permissions]
+downloads = true

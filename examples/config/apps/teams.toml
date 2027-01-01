@@ -1,0 +1,25 @@
+[app]
+id = "teams"
+name = "Microsoft Teams"
+url = "https://teams.cloud.microsoft"
+
+[profile]
+name = "work"
+
+[window]
+start_hidden = true
+
+[tray]
+enabled = true
+icon = "https://teams.public.onecdn.static.microsoft/hashed/favicon/prod/favicon-f1722d9.ico"
+
+[notifications]
+desktop = true
+restore_on_click = true
+title_badge = true
+
+[permissions]
+microphone = true
+camera = true
+screen = true
+downloads = true

@@ -1,0 +1,24 @@
+pre-commit:
+  scripts:
+    "secrets.sh":
+      runner: bash
+  parallel: true
+  commands:
+    whitespace:
+      run: git diff --cached --check
+    biome:
+      glob: "*.{ts,tsx,js,mjs,json,jsonc}"
+      run: node_modules/.bin/biome check --error-on-warnings --no-errors-on-unmatched {staged_files}
+    markdown:
+      glob: "*.md"
+      run: node_modules/.bin/markdownlint-cli2 {staged_files}
+
+commit-msg:
+  commands:
+    conventional:
+      run: node_modules/.bin/commitlint --edit "{1}"
+
+pre-push:
+  scripts:
+    "check.sh":
+      runner: sh

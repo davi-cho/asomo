@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Asomo</title>
+    <link rel="stylesheet" href="settings.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <nav id="sidebar">
+      <ul id="applications"></ul>
+      <button type="button" id="add" class="item">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span data-text="add_site"></span>
+      </button>
+      <span class="space"></span>
+      <button type="button" id="show-general" class="item">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h8M18 7h2M4 17h2M12 17h8" />
+          <circle cx="15" cy="7" r="3" />
+          <circle cx="9" cy="17" r="3" />
+        </svg>
+        <span data-text="general"></span>
+      </button>
+    </nav>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="page">
+        <!-- A website opening from its icon, next to the clock. -->
+        <svg id="picture" viewBox="0 0 260 124" aria-hidden="true">
+          <rect class="window" x="92" y="2" width="112" height="76" rx="8" />
+          <path class="detail" d="M93 20h110M104 34h56M104 46h76M104 58h40" />
+          <path class="link" d="M148 80v10" />
+          <rect class="window" x="2" y="92" width="256" height="30" rx="8" />
+          <circle class="other" cx="100" cy="107" r="6" />
+          <circle class="other" cx="124" cy="107" r="6" />
+          <rect class="chosen" x="138" y="97" width="20" height="20" rx="6" />
+          <text x="204" y="112">12:30</text>
+        </svg>
+        <header>
+          <canvas id="icon" width="32" height="32"></canvas>
+          <div class="heading">
+            <h1 id="title"></h1>
+            <p id="subtitle"></p>
+          </div>
+          <button type="button" id="open"></button>
+        </header>
+        <p id="no-tray" role="status" data-text="no_tray" hidden></p>
+        <p id="added" role="status"></p>
+        <section class="card">
+          <div class="row">
+            <label for="url" data-text="address"></label>
+            <div class="control">
+              <input
+                id="url"
+                name="url"
+                placeholder="youtube.com"
+                spellcheck="false"
+                aria-describedby="url-error"
+              />
+              <small id="url-error" class="error" role="alert"></small>
+            </div>
+          </div>
+          <div class="row">
+            <label for="name" data-text="name"></label>
+            <div class="control">
+              <input id="name" name="name" aria-describedby="name-error" />
+              <small id="name-error" class="error" role="alert"></small>
+            </div>
+          </div>
+          <div class="row later">
+            <div>
+              <span data-text="icon"></span>
+              <small id="icon-help" role="status"></small>
+            </div>
+            <div class="buttons">
+              <button type="button" id="site-icon" data-text="site_icon"></button>
+              <button type="button" id="choose-icon" data-text="choose_icon"></button>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="row later">
+            <div>
+              <label for="start" data-text="start"></label>
+              <small id="start-help" role="status"></small>
+            </div>
+            <select id="start" name="start" class="control" aria-describedby="start-help">
+              <option value="hidden" data-text="start_hidden"></option>
+              <option value="visible" data-text="start_visible"></option>
+              <option value="none" data-text="start_none"></option>
+            </select>
+          </div>
+          <div class="row" id="account">
+            <div>
+              <label for="session" data-text="session"></label>
+              <small id="session-help" role="status"></small>
+            </div>
+            <select id="session" class="control" aria-describedby="session-help"></select>
+          </div>
+        </section>
+        <section class="later">
+          <h2 data-text="notices"></h2>
+          <div class="card">
+            <label class="row">
+              <span data-text="show_notices"></span>
+              <input type="checkbox" name="notifications" />
+            </label>
+            <label class="row notice">
+              <span data-text="restore_on_click"></span>
+              <input type="checkbox" name="restoreOnClick" />
+            </label>
+            <div class="row notice">
+              <div>
+                <label for="notice-name" data-text="notice_name"></label>
+                <small id="notice-name-help" data-text="notice_name_help"></small>
+              </div>
+              <input
+                id="notice-name"
+                name="notificationName"
+                class="control"
+                placeholder="asomo"
+                aria-describedby="notice-name-help"
+              />
+            </div>
+            <label class="row">
+              <span data-text="red_dot"></span>
+              <input type="checkbox" name="titleBadge" />
+            </label>
+          </div>
+        </section>
+        <section class="later">
+          <h2 data-text="permissions"></h2>
+          <div class="card">
+            <label class="row">
+              <span data-text="microphone"></span>
+              <input type="checkbox" name="microphone" />
+            </label>
+            <label class="row">
+              <span data-text="camera"></span>
+              <input type="checkbox" name="camera" />
+            </label>
+            <label class="row">
+              <span data-text="screen"></span>
+              <input type="checkbox" name="screen" />
+            </label>
+            <label class="row">
+              <span data-text="downloads"></span>
+              <input type="checkbox" name="downloads" />
+            </label>
+            <label class="row">
+              <span>
+                <span data-text="clipboard"></span>
+                <small data-text="clipboard_help"></small>
+              </span>
+              <input type="checkbox" name="clipboard" />
+            </label>
+          </div>
+        </section>
+        <section class="card later">
+          <div class="row" id="removal">
+            <span data-text="remove_site"></span>
+            <button type="button" id="remove" class="danger" data-text="remove"></button>
+          </div>
+          <div class="row" id="confirmation" hidden>
+            <span id="question"></span>
+            <div class="buttons">
+              <button type="button" id="keep" aria-describedby="question" data-text="cancel"></button>
+              <button type="button" id="confirm-remove" class="danger full" data-text="remove"></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer id="bar">
+        <div class="space">
+          <p id="message" role="alert"></p>
+          <p id="hint" role="status"></p>
+        </div>
+        <button type="button" id="discard"></button>
+        <button type="submit" id="save" class="main"></button>
+      </footer>
+    </form>
+    <main id="general" hidden>
+      <div class="page">
+        <header><h1 data-text="general"></h1></header>
+        <section class="card">
+          <label class="row">
+            <span>
+              <span data-text="autostart"></span>
+              <small data-text="autostart_help"></small>
+            </span>
+            <input type="checkbox" id="autostart" />
+          </label>
+          <label class="row" id="menu-entry-row">
+            <span>
+              <span data-text="menu_entry"></span>
+              <small data-text="menu_entry_help"></small>
+            </span>
+            <input type="checkbox" id="menu-entry" />
+          </label>
+        </section>
+        <section class="card">
+          <label class="row">
+            <span>
+              <span data-text="language"></span>
+              <small data-text="language_help"></small>
+            </span>
+            <select id="language"></select>
+          </label>
+        </section>
+        <section class="card">
+          <div class="row">
+            <small data-text="quit_help"></small>
+            <button type="button" id="quit" data-text="quit"></button>
+          </div>
+        </section>
+        <p id="general-message" class="error" role="alert"></p>
+      </div>
+    </main>
+  </body>
+</html>
