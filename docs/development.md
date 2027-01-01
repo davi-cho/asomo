@@ -57,6 +57,9 @@ GitHub ejecuta las comprobaciones y crea los paquetes en cada cambio de `main` y
 2. Crea la etiqueta con el mismo número y súbela: `git tag v0.1.0` y `git push origin main v0.1.0`.
 3. GitHub repite las comprobaciones y prepara un borrador de la versión con los dos paquetes.
 4. Prueba esos paquetes en escritorios reales, revisa las notas y publica el borrador.
+5. Actualiza el paquete de Arch: cambia `pkgver` en `packaging/aur/PKGBUILD`, ejecuta `updpkgsums` y `makepkg`, y guarda el resultado de `makepkg --printsrcinfo` en `.SRCINFO`.
+
+El paquete de Arch, `asomo-bin`, instala los archivos del `.deb` publicado. Todavía no está en AUR.
 
 ## Hacer un cambio
 
