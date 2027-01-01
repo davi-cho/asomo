@@ -21,7 +21,7 @@ La instalación configura los hooks de Git con Lefthook.
 
 ## Pruebas
 
-**De extremo a extremo** (`tests/e2e/`). Son las principales. Arrancan Asomo con Electron en modo headless, sin abrir ventanas en tu escritorio. Un bus D-Bus privado simula la bandeja y los avisos, un `hyprctl` falso informa de los espacios de trabajo y las páginas son locales. Necesitan `dbus-daemon`. Cubren la bandeja, los cierres, las sesiones, los permisos, los avisos y los backends.
+**De extremo a extremo** (`tests/e2e/`). Son las principales. Arrancan Asomo con Electron en modo headless, sin abrir ventanas en tu escritorio. Un bus D-Bus privado simula la bandeja y los avisos, un `hyprctl` falso informa de los espacios de trabajo y las páginas son locales. Necesitan `dbus-daemon` y `libnotify`. Cubren la bandeja, los cierres, las sesiones, los permisos, los avisos y los backends.
 
 **Rápidas** (`*.test.ts`). Cubren las reglas del núcleo, los errores de configuración y los enlaces de la documentación.
 

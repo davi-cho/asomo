@@ -25,6 +25,8 @@ jobs:
       - run: node --run check
       # Otherwise, the test files that start at the same time would all download it.
       - run: node node_modules/electron/install.js
+      # Electron sends notifications through this library, which the runner does not include.
+      - run: sudo apt-get update -q && sudo apt-get install -qy libnotify4
       # Ubuntu blocks the sandbox of programs without an AppArmor profile, like this copy of Electron.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       # The tests run in Spanish. Without the locale, file names cannot contain "ñ".
