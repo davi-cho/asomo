@@ -8,7 +8,9 @@
   </head>
   <body>
     <nav id="sidebar">
-      <ul id="applications"></ul>
+      <div class="brand"><img src="icon.svg" width="38" height="38" alt="" />Asomo</div>
+      <h2 id="sites" data-text="sites"></h2>
+      <ul id="applications" aria-labelledby="sites"></ul>
       <button type="button" id="add" class="item">
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         <span data-text="add_site"></span>
@@ -24,36 +26,69 @@
       </button>
     </nav>
     <form id="form" autocomplete="off" novalidate>
+      <svg id="picture" viewBox="0 0 360 124" aria-hidden="true">
+        <g fill="currentColor" opacity=".65">
+          <path d="M97 39q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11M250 6q.7 7 7 8-6.3 1-7 8-.7-7-7-8 6.3-1 7-8M270 58q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10"/>
+          <circle cx="119" cy="20" r="3"/><circle cx="74" cy="76" r="2"/><circle cx="289" cy="37" r="2.5"/>
+        </g>
+        <rect x="20" y="82" width="320" height="40" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+        <g fill="none" stroke="var(--soft)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+          <path d="M50 104l5-5 5 5M210 99q8-7 16 0m-13 3q5-4 10 0m-7 3q2-2 4 0M218 108h0M238 100h3l5-4v12l-5-4h-3zM250 99q3 3 0 6"/>
+          <path d="M78 94v16M270 94v16" stroke="var(--line)"/>
+        </g>
+        <text x="282" y="107">12:30</text>
+        <g fill="currentColor">
+          <rect x="96" y="95" width="20" height="14" rx="3"/>
+          <path d="m97 96 9 7 9-7" fill="none" stroke="var(--panel)" stroke-width="2"/>
+          <path d="M132 100a9 8 0 1 1 5 7l-6 4 2-7z" opacity=".7"/>
+          <circle cx="176" cy="102" r="9" opacity=".45"/>
+        </g>
+        <use href="icon.svg#mascot" transform="translate(108 -23) scale(1.2)" />
+      </svg>
+      <header>
+        <canvas id="icon" class="later" width="32" height="32"></canvas>
+        <div class="heading">
+          <h1 id="title"></h1>
+          <p><span id="domain" class="later"></span><span id="subtitle"></span></p>
+        </div>
+        <button type="button" class="later" id="open">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3 9h18"/>
+          </svg>
+          <span id="open-label"></span>
+        </button>
+        <button type="button" class="later" id="more" popovertarget="actions">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+          </svg>
+        </button>
+        <div id="actions" popover>
+          <button type="button" id="edit">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/></svg>
+            <span data-text="edit_site"></span>
+          </button>
+          <hr/>
+          <button type="button" id="remove" class="danger">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-10 0 1 13q0 2 2 2h8q2 0 2-2l1-13M10 10v7m4-7v7"/></svg>
+            <span data-text="remove_site"></span>
+          </button>
+        </div>
+      </header>
       <div class="page">
-        <!-- A website opening from its icon, next to the clock. -->
-        <svg id="picture" viewBox="0 0 260 124" aria-hidden="true">
-          <rect class="window" x="92" y="2" width="112" height="76" rx="8" />
-          <path class="detail" d="M93 20h110M104 34h56M104 46h76M104 58h40" />
-          <path class="link" d="M148 80v10" />
-          <rect class="window" x="2" y="92" width="256" height="30" rx="8" />
-          <circle class="other" cx="100" cy="107" r="6" />
-          <circle class="other" cx="124" cy="107" r="6" />
-          <rect class="chosen" x="138" y="97" width="20" height="20" rx="6" />
-          <text x="204" y="112">12:30</text>
-        </svg>
-        <header>
-          <canvas id="icon" width="32" height="32"></canvas>
-          <div class="heading">
-            <h1 id="title"></h1>
-            <p id="subtitle"></p>
-          </div>
-          <button type="button" id="open"></button>
-        </header>
         <p id="no-tray" role="status" data-text="no_tray" hidden></p>
         <p id="added" role="status"></p>
-        <section class="card">
+        <section class="card" id="details">
+          <div class="row later">
+            <h2 data-text="site_details"></h2>
+            <button type="button" id="fold" data-text="collapse"></button>
+          </div>
           <div class="row">
             <label for="url" data-text="address"></label>
             <div class="control">
               <input
                 id="url"
                 name="url"
-                placeholder="youtube.com"
+                placeholder="example.com"
                 spellcheck="false"
                 aria-describedby="url-error"
               />
@@ -78,6 +113,10 @@
             </div>
           </div>
         </section>
+        <h2 class="later">
+          <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.7 6.5 0 0 1 15 0"/></svg>
+          <span data-text="startup_account"></span>
+        </h2>
         <section class="card">
           <div class="row later">
             <div>
@@ -99,7 +138,10 @@
           </div>
         </section>
         <section class="later">
-          <h2 data-text="notices"></h2>
+          <h2>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 5 4 6 1.5 7H4c-2.5-1 1.5-2 1.5-7zM10 20a2.5 2.5 0 0 0 4 0"/></svg>
+            <span data-text="notices"></span>
+          </h2>
           <div class="card">
             <label class="row">
               <span data-text="show_notices"></span>
@@ -129,15 +171,18 @@
           </div>
         </section>
         <section class="later">
-          <h2 data-text="permissions"></h2>
+          <h2>
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6q0 6-8 11-8-5-8-11V5zM9 11.5l2 2 4-4"/></svg>
+            <span data-text="permissions"></span>
+          </h2>
           <div class="card">
-            <label class="row">
-              <span data-text="microphone"></span>
-              <input type="checkbox" name="microphone" />
-            </label>
             <label class="row">
               <span data-text="camera"></span>
               <input type="checkbox" name="camera" />
+            </label>
+            <label class="row">
+              <span data-text="microphone"></span>
+              <input type="checkbox" name="microphone" />
             </label>
             <label class="row">
               <span data-text="screen"></span>
@@ -156,19 +201,6 @@
             </label>
           </div>
         </section>
-        <section class="card later">
-          <div class="row" id="removal">
-            <span data-text="remove_site"></span>
-            <button type="button" id="remove" class="danger" data-text="remove"></button>
-          </div>
-          <div class="row" id="confirmation" hidden>
-            <span id="question"></span>
-            <div class="buttons">
-              <button type="button" id="keep" aria-describedby="question" data-text="cancel"></button>
-              <button type="button" id="confirm-remove" class="danger full" data-text="remove"></button>
-            </div>
-          </div>
-        </section>
       </div>
       <footer id="bar">
         <div class="space">
@@ -179,6 +211,14 @@
         <button type="submit" id="save" class="main"></button>
       </footer>
     </form>
+    <dialog id="confirmation" aria-labelledby="question" aria-describedby="consequence">
+      <h2 id="question"></h2>
+      <p id="consequence"></p>
+      <div class="buttons">
+        <button type="button" id="keep" data-text="cancel"></button>
+        <button type="button" id="confirm-remove" class="danger full" data-text="remove"></button>
+      </div>
+    </dialog>
     <main id="general" hidden>
       <div class="page">
         <header><h1 data-text="general"></h1></header>

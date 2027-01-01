@@ -4,7 +4,11 @@ El lector busca `$XDG_CONFIG_HOME/asomo/`. Si la variable está vacía o contien
 
 ## Ventana de configuración
 
-Se abre al abrir Asomo, aunque ya esté en marcha, y con **Configuración…** en el menú de cualquier icono. No aparece cuando Asomo se inicia con el equipo. Permite añadir, cambiar y quitar webs. En **Cuenta** eliges si una web tiene su propia sesión, que es lo habitual, o usa la misma que otra. Los archivos llaman perfil a la sesión.
+Se abre al abrir Asomo, aunque ya esté en marcha, y con **Configuración…** en el menú de cualquier icono. No aparece cuando Asomo se inicia con el equipo. Pulsa **Añadir web** para escribir la dirección. Asomo sugiere un nombre que puedes cambiar.
+
+Elige una web en la barra lateral para ver sus ajustes. El botón de la cabecera dice **Abrir** si está cerrada o **Mostrar** si ya está en ejecución. En el menú **⋯** puedes elegir **Editar web…** para cambiar el nombre, la dirección o el icono, o **Quitar de Asomo…** para eliminarla. Antes de quitarla, Asomo te pide confirmación y te indica qué pasará con tu sesión.
+
+En **Cuenta** eliges si una web tiene su propia sesión, que es lo habitual, o usa la misma que otra. Los archivos llaman perfil a la sesión.
 
 Escribe en los mismos archivos que se describen aquí y conserva los comentarios y las opciones que no muestra. Los cambios se aplican al guardar: la web cambiada se cierra y se vuelve a cargar, y las demás no se tocan. Si solo cambia lo que hace al iniciar Asomo, no se recarga. Las imágenes elegidas se copian a `icons/`.
 

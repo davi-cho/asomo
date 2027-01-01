@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { availableLanguages, currentTexts, setLanguage, text } from "../texts.js";
@@ -41,8 +49,15 @@ export class MenuEntry {
     if (!this.exists()) return;
     const before = readFileSync(this.file, "utf8");
     if (!isOurs(before)) return;
-    if (this.installed) this.remove();
-    else if (this.image && before !== this.describe()) this.add();
+    if (this.installed) return this.remove();
+    if (before !== this.describe()) {
+      if (this.image) this.add();
+      return;
+    }
+    const icon = lstatSync(this.icon, { throwIfNoEntry: false });
+    if (!icon || (icon.isFile() && !readFileSync(this.icon).equals(readFileSync(image)))) {
+      this.add();
+    }
   }
 
   remove() {

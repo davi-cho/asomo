@@ -300,6 +300,20 @@ test("an installed package replaces the entries of the AppImage", () => {
   expect(entry.exists()).toBe(false);
 });
 
+test("the menu refreshes an outdated Asomo icon even when the launcher has not moved", () => {
+  const home = fixture();
+  const entry = new MenuEntry(home);
+  entry.add();
+  const icon = join(home, "asomo/icon.svg");
+  const current = readFileSync(icon);
+  writeFileSync(icon, "old icon");
+  entry.update();
+  expect(readFileSync(icon)).toEqual(current);
+  const { ino } = statSync(entry.file);
+  entry.update();
+  expect(statSync(entry.file).ino).toBe(ino);
+});
+
 test("the menu entry can be added again and only removes its own file", () => {
   const entry = new MenuEntry(fixture());
   entry.remove();

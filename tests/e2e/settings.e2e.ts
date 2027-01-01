@@ -31,7 +31,15 @@ test("the first launch asks for a website and opens it", async () => {
   const home = emptyHome();
   const app = session.openByUser(home);
   await ready(app);
-  await title(app).toBe("Añade una web");
+  await title(app).toBe("Hola, soy Asomo");
+  await text(app, "save").toBe("Añadir mi primera web");
+  // The headless desktop can be too short to show the illustration.
+  await app.settings("document.getElementById('picture').style.display = 'block'");
+  await expect
+    .poll(() => app.settings("document.querySelector('#picture use').getBBox().width"), eventually)
+    .toBeGreaterThan(0);
+  await app.settings("document.getElementById('picture').style.removeProperty('display')");
+  expect(await app.settings("document.querySelector('#more').checkVisibility()")).toBe(false);
   // The mistake is explained where it is, and typing makes it go away.
   await click(app, "save");
   await text(app, "url-error").toContain("Escribe una dirección");
@@ -52,7 +60,7 @@ test("the first launch asks for a website and opens it", async () => {
   await title(app).toBe("Quakes");
   await text(app, "added").toContain("Quakes ya está en la bandeja.");
   // The website has no icon to load, but the page still learns that it opened.
-  await text(app, "subtitle").toBe("Abierta");
+  await text(app, "subtitle").toBe("En ejecución");
   expect(await app.settings("document.querySelector('#applications .item').textContent")).toBe(
     "Quakes",
   );
@@ -73,6 +81,7 @@ test("without a tray, the settings do not promise icons", async () => {
       eventually,
     );
   await shown("no-tray").toBe(true);
+  await shown("picture").toBe(false);
   await text(app, "no-tray").toContain("Tu escritorio no muestra iconos de bandeja");
   await text(app, "subtitle").toBe("");
   await fill(app, "url", "quakes.test");
@@ -103,6 +112,8 @@ test("changes apply at once and keep the window as it was", async () => {
   await ready(app);
   await title(app).toBe("mail");
   expect(await session.current().menu("mail")).not.toContain("Silenciar");
+  await click(app, "more");
+  await click(app, "edit");
   await fill(app, "name", "Correo");
   await fill(app, "notifications", true);
 
@@ -144,7 +155,7 @@ test("a website that does not start waits in the settings window", async () => {
 
   // Changing how it starts does not reload it.
   await fill(app, "start", "none");
-  await text(app, "hint").toBe("");
+  await text(app, "hint").toBe("Cambios sin guardar");
   await click(app, "save");
   const file = join(home, "asomo/apps/mail.toml");
   await expect.poll(() => readFileSync(file, "utf8"), eventually).toContain("autostart = false");
@@ -162,11 +173,13 @@ test("a website that does not start waits in the settings window", async () => {
     .toContain("camera = true");
   await barVisible(app).toBe(false);
   expect(await session.current().icons()).toEqual(["mail"]);
-  await text(app, "subtitle").toBe("Cerrada, sin icono en la bandeja");
+  await text(app, "subtitle").toBe("Cerrada");
+  await text(app, "open-label").toBe("Abrir");
   await click(app, "open");
   await icons().toEqual(["mail", "quakes"]);
-  await text(app, "subtitle").toBe("Abierta");
+  await text(app, "subtitle").toBe("En ejecución");
   await visible(app, "quakes").toBe(true);
+  await text(app, "open-label").toBe("Mostrar");
 
   await click(app, "show-general");
   await click(app, "autostart");
@@ -237,12 +250,16 @@ test("mistakes are explained and change nothing", async () => {
   await icons().toEqual(["mail"]);
   await session.current().choose("mail", "settings");
   await ready(app);
+  await click(app, "more");
+  await click(app, "edit");
   await fill(app, "url", "http://mail.test");
+  await click(app, "fold");
   await click(app, "save");
   await text(app, "url-error").toBe(
     "Escribe una dirección como youtube.com. No puede empezar por http://.",
   );
   await text(app, "message").toBe("");
+  expect(await app.settings("document.activeElement.id")).toBe("url");
   await barVisible(app).toBe(true);
   expect(readFileSync(file, "utf8")).toBe(before);
   // Undoing the change by hand leaves nothing to save.
@@ -269,6 +286,8 @@ test("a website can have its own session and icon, and leaves nothing behind", a
   await app.evaluate("mail", "localStorage.setItem('session', 'work')");
   await session.current().choose("mail", "settings");
   await ready(app);
+  await click(app, "more");
+  await click(app, "edit");
   await app.chooseFile(image);
   await click(app, "choose-icon");
   await barVisible(app).toBe(true);
@@ -293,9 +312,11 @@ test("a website can have its own session and icon, and leaves nothing behind", a
 
   await app.evaluate("mail", "localStorage.setItem('session', 'own')");
 
+  await click(app, "more");
   await click(app, "remove");
-  expect(await app.settings("document.getElementById('question').textContent")).toBe(
-    "¿Quitar mail? Se borran de este equipo sus datos y tu sesión. Tu cuenta en la web no cambia.",
+  await text(app, "question").toBe("¿Quitar mail de Asomo?");
+  await text(app, "consequence").toBe(
+    "Se borrarán de este equipo los datos de esta web y tu sesión. Tu cuenta en la web no cambia.",
   );
   expect(existsSync(join(home, "asomo/apps/mail.toml"))).toBe(true);
   await click(app, "confirm-remove");
@@ -409,6 +430,8 @@ test("the language changes at once, without reloading the websites", async () =>
       it.value = "${language}"; it.dispatchEvent(new Event("change")); }`);
   await choose("en");
   await text(app, "add").toContain("Add a website");
+  await text(app, "edit").toContain("Edit website…");
+  await text(app, "remove").toContain("Remove from Asomo…");
   expect(await session.current().menu("mail")).toContain("Close mail");
   expect(readFileSync(join(home, "asomo/config.toml"), "utf8")).toMatch(/^language = "en"/);
   await choose("");
@@ -430,7 +453,7 @@ test("allowing a device from the website keeps the other changes", async () => {
   await app.evaluate("mail", "navigator.mediaDevices.getUserMedia({ audio: true }).then(() => 1)");
   const microphone = "document.querySelector('[name=microphone]').checked";
   await expect.poll(() => app.settings(microphone), eventually).toBe(true);
-  await text(app, "hint").toBe("");
+  await text(app, "hint").toBe("Cambios sin guardar");
   await click(app, "save");
   const file = join(home, "asomo/apps/mail.toml");
   await expect.poll(() => readFileSync(file, "utf8"), eventually).toContain("autostart = false");
@@ -460,16 +483,16 @@ test("whoever opens Asomo sees the settings, and login shows nothing extra", asy
   expect(await app.isVisible("chat")).toBe(true);
   // Opening it again keeps the page and what was being changed.
   await app.settings("document.querySelector('[data-id=mail]').click()");
+  await click(app, "more");
+  await click(app, "edit");
   await fill(app, "name", "Correo");
   expect(await session.openByUser(home).exited).toBe(0);
   await title(app).toBe("mail");
   expect(await app.settings("document.getElementById('name').value")).toBe("Correo");
   await text(app, "message").toBe("");
 
-  // Any website is one click away, also with changes to save.
-  const quick = (id: string) =>
-    app.settings(`document.querySelector('[data-id=${id}] + .quick').click()`);
-  await quick("mail");
+  // Showing the selected website leaves its pending changes intact.
+  await click(app, "open");
   await visible(app, "mail").toBe(true);
   await title(app).toBe("mail");
   await text(app, "message").toBe("");
@@ -490,7 +513,8 @@ test("opening Asomo also opens the websites as configured", async () => {
   expect(await app.isVisible("mail")).toBe(false);
   expect(await app.isVisible("quakes")).toBe(null);
   // Closing the window right away must not quit before the website has its own.
-  await app.settings("document.querySelector('[data-id=quakes] + .quick').click()");
+  await app.settings("document.querySelector('[data-id=quakes]').click()");
+  await click(app, "open");
   await app.closeSettings();
   await icons().toEqual(["mail", "quakes"]);
   await visible(app, "quakes").toBe(true);
@@ -499,7 +523,8 @@ test("opening Asomo also opens the websites as configured", async () => {
 test("a website that is still opening keeps Asomo running", async () => {
   const app = session.openByUser(createHome({ quakes: { window: { autostart: false } } }));
   await ready(app);
-  await app.settings("document.querySelector('[data-id=quakes] + .quick').click()");
+  await app.settings("document.querySelector('[data-id=quakes]').click()");
+  await click(app, "open");
   await app.closeSettings();
   await visible(app, "quakes").toBe(true);
   await icons().toEqual(["quakes"]);
@@ -514,6 +539,42 @@ test("login without anything to open quits, and so does the button in General", 
   // The answer never arrives, because Asomo is already closing.
   await app.settings("void document.getElementById('quit').click()").catch(() => {});
   expect(await app.exited).toBe(0);
+});
+
+test("the sidebar only selects a website and actions belong to its header", async () => {
+  const app = session.openByUser(createHome({ mail: {}, chat: { window: { autostart: false } } }));
+  await ready(app);
+  await app.settings("document.querySelector('[data-id=chat]').click()");
+  await title(app).toBe("chat");
+  await text(app, "domain").toBe("chat.test");
+  expect(await app.isVisible("chat")).toBe(null);
+  expect(await app.settings("document.querySelectorAll('#applications button').length")).toBe(2);
+  await expect
+    .poll(() => app.settings("document.querySelector('.brand img').naturalWidth"), eventually)
+    .toBeGreaterThan(0);
+  const shown = (id: string) => app.settings(`document.getElementById("${id}").checkVisibility()`);
+  expect(await shown("name")).toBe(false);
+  expect(await shown("edit")).toBe(false);
+  expect(await shown("open")).toBe(true);
+  await click(app, "more");
+  expect(await shown("edit")).toBe(true);
+  await click(app, "edit");
+  expect(await shown("edit")).toBe(false);
+  expect(await app.settings("document.activeElement.id")).toBe("name");
+  await fill(app, "name", "Trabajo");
+  await click(app, "fold");
+  expect(await shown("name")).toBe(false);
+  await click(app, "more");
+  await click(app, "remove");
+  expect(await app.settings("document.activeElement.id")).toBe("keep");
+  await text(app, "consequence").toContain("Tu sesión se conserva porque la comparte con mail.");
+  await text(app, "consequence").toContain("Se perderán los cambios sin guardar.");
+  await click(app, "keep");
+  expect(await shown("confirmation")).toBe(false);
+  expect(await app.settings("document.activeElement.id")).toBe("more");
+  await click(app, "save");
+  await title(app).toBe("Trabajo");
+  expect(await app.isVisible("chat")).toBe(null);
 });
 
 test("the keyboard keeps its place in the list", async () => {

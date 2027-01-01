@@ -13,9 +13,10 @@ const root = new URL("../../", import.meta.url);
 const files: Record<string, [path: string, type: string]> = {
   "/": ["ui/settings.html", "text/html"],
   "/settings.css": ["ui/settings.css", "text/css"],
+  "/icon.svg": ["ui/icon.svg", "image/svg+xml"],
   "/page.js": ["dist/settings/page.js", "text/javascript"],
 };
-const policy = "default-src 'none'; script-src 'self'; style-src 'self'";
+const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'";
 
 export interface SettingsActions {
   state(): Promise<SettingsState>;

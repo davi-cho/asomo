@@ -8,7 +8,7 @@ Asomo turns websites such as Teams, Outlook or Gmail into applications that mini
 
 ![OpenStreetMap opened with Asomo on Ubuntu, with the menu of its icon and the icons of two more websites in the top bar](docs/images/website.webp)
 
-![The settings of Asomo](docs/images/settings.png)
+![Website settings in Asomo with notices and permissions](docs/images/settings.png)
 
 ## Install
 
@@ -35,6 +35,8 @@ To open it without a terminal, add it to the application menu from **General**. 
 Asomo uses `electron44` if it is installed. Otherwise, the npm package downloads and verifies its own copy the first time. Set `ASOMO_ELECTRON` to use another executable.
 
 ## Use
+
+In **Settings**, select a website in the sidebar and click **Open** or **Show**. Use the **⋯** menu in the header to change the name, address or icon, or to remove the website from Asomo.
 
 | Action                   | Result                                                           |
 | ------------------------ | ---------------------------------------------------------------- |

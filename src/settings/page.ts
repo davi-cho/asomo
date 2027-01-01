@@ -28,6 +28,10 @@ const autostart = find<HTMLInputElement>("autostart");
 const menuEntry = find<HTMLInputElement>("menu-entry");
 const language = find<HTMLSelectElement>("language");
 const session = find<HTMLSelectElement>("session");
+const actions = find("actions");
+const more = find("more");
+const details = find("details");
+const confirmation = find<HTMLDialogElement>("confirmation");
 const saveButton = find<HTMLButtonElement>("save");
 let state: SettingsState = await asomo.state();
 let selected: ApplicationState | undefined;
@@ -87,6 +91,7 @@ function updateBar() {
   let hint = "";
   if (reloads) hint = text("reload_hint");
   else if (justSaved) hint = text("saved");
+  else if (dirty && !adding && !next && !problem) hint = text("pending");
   find("hint").textContent = hint;
   saveButton.disabled = saving;
   saveButton.hidden = !dirty && !adding;
@@ -96,14 +101,16 @@ function updateBar() {
 
 function showStatus() {
   if (!selected) return;
-  const closed = text(state.tray ? "closed_help" : "closed");
-  find("subtitle").textContent = selected.running ? text("running") : closed;
-  find("open").textContent = text(selected.running ? "show" : "open");
+  const status = find("subtitle");
+  status.textContent = text(selected.running ? "running" : "closed");
+  status.classList.toggle("running", selected.running);
+  find("open-label").textContent = text(selected.running ? "show" : "open");
 }
 
 /** Without a tray, what the texts say about the icons would not be true. */
 function showTray() {
   find("no-tray").hidden = state.tray;
+  find("picture").toggleAttribute("hidden", !state.tray);
   find("added").hidden = !state.tray || !selected?.running;
   if (!selected && state.applications.length === 0) {
     find("subtitle").textContent = state.tray ? text("welcome_help") : "";
@@ -113,6 +120,7 @@ function showTray() {
 
 /** Explains a mistake next to the field that has it. */
 function showMistake(field: "url" | "name", message: string) {
+  details.hidden = false;
   find(`${field}-error`).textContent = message;
   input(field).setAttribute("aria-invalid", "true");
   input(field).focus();
@@ -134,8 +142,7 @@ function edited() {
 function showList() {
   // The items are created again, which would lose the place of whoever uses the keyboard.
   const active = document.activeElement;
-  const focused = active?.closest("li")?.querySelector<HTMLElement>(".item")?.dataset.id;
-  const quick = active?.classList.contains("quick");
+  const focused = active instanceof HTMLElement ? active.dataset.id : undefined;
   const items = state.applications.map((application) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -163,30 +170,25 @@ function showList() {
       if (application.id !== selected?.id) leave(() => select(application.id));
     });
     const item = document.createElement("li");
-    // Any website is one click away, without leaving the settings on screen.
-    const quick = document.createElement("button");
-    quick.type = "button";
-    quick.className = "quick";
-    quick.textContent = text(application.running ? "show" : "open");
-    quick.setAttribute("aria-label", `${quick.textContent} ${application.name}`);
-    quick.addEventListener("click", () => asomo.open(application.id));
-    item.append(button, quick);
+    item.append(button);
     return item;
   });
   find("applications").replaceChildren(...items);
-  if (focused) focusItem(focused, quick);
+  if (focused) focusItem(focused);
   document.body.classList.toggle("empty", items.length === 0);
   find("sidebar").hidden = items.length === 0;
   find("add").setAttribute("aria-current", String(!selected && !form.hidden));
 }
 
-function focusItem(id: string, quick = false) {
+function focusItem(id: string) {
   const item = document.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
-  (quick ? (item?.nextElementSibling as HTMLElement) : item)?.focus();
+  item?.focus();
 }
 
 /** Goes somewhere else, once the user has decided what to do with the changes. */
 function leave(action: () => void) {
+  actions.hidePopover();
+  confirmation.close();
   if (!hasUnsaved()) {
     action();
     return;
@@ -244,15 +246,20 @@ function select(id?: string) {
   form.classList.toggle("adding", !current);
   const first = state.applications.length === 0;
   find("title").textContent = current?.name ?? text(first ? "welcome" : "add_site");
+  find("title").title = current?.name ?? "";
+  const domain = find("domain");
+  domain.textContent = current ? (URL.parse(current.url)?.host ?? "") : "";
+  domain.title = current?.url ?? "";
+  more.title = text("site_options", current?.name);
+  more.setAttribute("aria-label", more.title);
   find("subtitle").textContent = "";
+  input("name").placeholder = current ? "" : text("suggest_name");
   find("added").textContent = "";
   showTray();
   find("discard").textContent = text(current ? "discard" : "cancel");
-  saveButton.textContent = text(current ? "save" : "add");
-  find("open").hidden = !current;
-  find("icon").hidden = !current;
+  saveButton.textContent = current ? text("save") : text(first ? "add_first" : "add");
+  details.hidden = !!current;
   find("site-icon").hidden = !current?.customIcon;
-  askToRemove(false);
   draw(find<HTMLCanvasElement>("icon"), current?.pixels);
   saved = read();
   edited();
@@ -272,11 +279,6 @@ function confirmSaved() {
     justSaved = false;
     updateBar();
   }, 2500);
-}
-
-function askToRemove(asking: boolean) {
-  find("confirmation").hidden = !asking;
-  find("removal").hidden = asking;
 }
 
 /** What saving does to the session, if anything. */
@@ -424,6 +426,17 @@ find("discard").addEventListener("click", () => {
   destination?.();
 });
 find("open").addEventListener("click", () => selected && asomo.open(selected.id));
+find("edit").addEventListener("click", () => {
+  actions.hidePopover();
+  details.hidden = false;
+  showTop();
+  input("name").focus();
+  input("name").select();
+});
+find("fold").addEventListener("click", () => {
+  details.hidden = true;
+  more.focus();
+});
 find("site-icon").addEventListener("click", () => {
   icon = "site";
   draw(find<HTMLCanvasElement>("icon"));
@@ -445,22 +458,21 @@ find("choose-icon").addEventListener("click", async () => {
   edited();
 });
 find("remove").addEventListener("click", () => {
+  actions.hidePopover();
+  more.focus();
   const session = companions().length
     ? text("remove_keeps_session", list(companions()))
     : text("remove_erases_session");
-  find("question").textContent = `${text("remove_question", selected?.name)} ${session}`;
-  askToRemove(true);
-  find("keep").focus();
+  find("question").textContent = text("remove_question", selected?.name);
+  find("consequence").textContent = hasUnsaved() ? `${session} ${text("remove_unsaved")}` : session;
+  confirmation.showModal();
 });
-find("keep").addEventListener("click", () => {
-  askToRemove(false);
-  find("remove").focus();
-});
+find("keep").addEventListener("click", () => confirmation.close());
 find("confirm-remove").addEventListener("click", async () => {
-  if (!selected) return;
+  if (!selected || !confirmation.open) return;
+  confirmation.close();
   const result = await asomo.remove(selected.id);
   if (result) {
-    askToRemove(false);
     problem = result.problem;
     updateBar();
     return;

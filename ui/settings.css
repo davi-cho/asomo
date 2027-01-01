@@ -1,17 +1,19 @@
 :root {
   color-scheme: light dark;
-  --back: light-dark(#f6f6f9, #1a1a1f);
-  --side: light-dark(#ececf2, #141418);
-  --panel: light-dark(#ffffff, #232329);
-  --control: light-dark(#ffffff, #2c2c34);
-  --hover: light-dark(#e0e0e9, #212128);
-  --selected: light-dark(#d5d8f3, #33344a);
-  --line: light-dark(#e2e2e9, #33333c);
-  --edge: light-dark(#8b8b99, #72727f);
-  --text: light-dark(#1c1c22, #ededf2);
-  --soft: light-dark(#5c5c69, #ababb8);
-  --accent: light-dark(#4450c4, #98a3ff);
-  --on-accent: light-dark(#ffffff, #15151b);
+  --back: light-dark(#f7f8fb, #181a20);
+  --side: light-dark(#eff0f6, #14161b);
+  --panel: light-dark(#fff, #20232b);
+  --control: light-dark(#fbfbfd, #262932);
+  --hover: light-dark(#e2e4ef, #292c35);
+  --selected: light-dark(#dedffa, #303156);
+  --line: light-dark(#e1e3ec, #343741);
+  --edge: light-dark(#c2c7d6, #535869);
+  --switch: light-dark(#858a9e, #696e81);
+  --text: light-dark(#20232b, #f2f3f7);
+  --soft: light-dark(#606576, #a9aebe);
+  --accent: light-dark(#5555d9, #a5a6ff);
+  --on-accent: light-dark(#fff, #1b1c3c);
+  --running: light-dark(#249967, #52ca93);
   --danger: light-dark(#b3261e, #ff9088);
   --warning: light-dark(#8a4b00, #f2b866);
   --notice: light-dark(#e6e8fa, #292b41);
@@ -30,9 +32,12 @@ body {
   margin: 0;
   height: 100vh;
   display: grid;
-  grid-template-columns: 264px 1fr;
+  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  --inset: max(32px, 50% - 310px);
   font:
-    14px / 1.45 system-ui,
+    15px / 1.35 "Adwaita Sans",
+    system-ui,
     sans-serif;
   color: var(--text);
   background: var(--back);
@@ -67,6 +72,7 @@ input:not([type="checkbox"]),
 select,
 button {
   font: inherit;
+  font-size: 14.5px;
   color: inherit;
   min-height: 36px;
   padding: 6px 12px;
@@ -94,6 +100,8 @@ select {
 button {
   cursor: pointer;
   white-space: nowrap;
+  font-weight: 550;
+  background: var(--panel);
 }
 
 button:hover {
@@ -145,10 +153,47 @@ button:disabled {
 nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 10px;
+  gap: 4px;
+  padding: 0 13px 15px;
+  border-right: 1px solid var(--line);
   background: var(--side);
   min-height: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 28px 11px 32px;
+  font-size: 23px;
+  font-weight: 720;
+  letter-spacing: -0.7px;
+}
+
+#sites {
+  margin: 0 0 6px 12px;
+  color: var(--soft);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#add,
+#fold {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#show-general {
+  position: relative;
+}
+
+#show-general::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  inset-inline: 0;
+  border-top: 1px solid var(--line);
 }
 
 ul {
@@ -165,41 +210,18 @@ ul {
   align-items: center;
   gap: 11px;
   width: 100%;
-  min-height: 42px;
-  padding: 8px 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 10px;
   border: none;
   background: none;
   text-align: left;
 }
 
-li {
-  display: flex;
-  align-items: center;
-  margin-bottom: 2px;
-  padding-right: 6px;
-  border-radius: 8px;
-}
-
-li .item {
-  flex: 1;
-  min-width: 0;
-}
-
-.quick {
-  flex: none;
-  padding: 4px 9px;
-  border-color: transparent;
-  background: none;
-  color: var(--soft);
-  font-size: 13px;
-}
-
-li:has(> [aria-current="true"]) {
-  background: var(--selected);
-}
-
-li:has(> [aria-current="true"]) .quick {
-  color: var(--text);
+li + li {
+  margin-top: 4px;
 }
 
 .item[aria-current="true"] {
@@ -211,19 +233,27 @@ li:has(> [aria-current="true"]) .quick {
   outline-offset: -2px;
 }
 
-.item canvas,
-.glyph {
+.item canvas {
   width: 24px;
   height: 24px;
   flex: none;
 }
 
 .glyph {
-  padding: 2px;
+  flex: none;
+  width: 19px;
+  height: 19px;
   fill: none;
   stroke: currentcolor;
-  stroke-width: 2;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+.item .glyph {
+  margin: 0 2px;
+  width: 20px;
+  height: 20px;
 }
 
 /* The end of a long name may be what tells two websites apart. */
@@ -259,20 +289,107 @@ main {
   flex: 1;
   overflow-y: auto;
   scrollbar-width: thin;
-  padding: 24px max(24px, 50% - 310px) 32px;
+  padding: 3px var(--inset) 0;
 }
 
 header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
+  gap: 10px;
+  padding: 24px var(--inset) 18px;
+}
+
+/* This one is already inside a page with margins. */
+.page header {
+  padding-inline: 3px;
 }
 
 #icon {
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
+  margin-right: 5px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
   flex: none;
+}
+
+#open,
+#more,
+#actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  border-radius: 10px;
+}
+
+#more {
+  anchor-name: --more;
+  justify-content: center;
+  width: 38px;
+  padding: 0;
+}
+
+#more:has(+ :popover-open) {
+  background: var(--selected);
+  color: var(--accent);
+  border-color: transparent;
+}
+
+#actions,
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 10px 32px #10183026,
+    0 1px 5px #10183014;
+}
+
+#actions {
+  position-anchor: --more;
+  inset: anchor(bottom) anchor(right) auto auto;
+  margin: 7px 0 0;
+  padding: 6px;
+  min-width: 212px;
+}
+
+#actions button {
+  width: 100%;
+  gap: 12px;
+  border: none;
+  padding-inline: 10px;
+  font-weight: 500;
+}
+
+#actions hr {
+  margin: 5px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+dialog {
+  width: min(410px, 100% - 32px);
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+
+dialog::backdrop {
+  background: #12152955;
+}
+
+dialog h2 {
+  display: block;
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+
+dialog p {
+  margin-bottom: 20px;
+  color: var(--soft);
 }
 
 /* The icon of the website is not known until it loads. */
@@ -287,24 +404,76 @@ header {
 }
 
 h1 {
-  font-size: 20px;
-  font-weight: 650;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+  font-size: 25px;
+  font-weight: 680;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.heading p {
+  margin-top: 3px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+form:not(.adding) .heading p,
+form:not(.adding) #subtitle {
+  display: flex;
+  align-items: center;
+}
+
+#domain {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 12px;
+  padding-right: 12px;
+  border-right: 1px solid var(--edge);
 }
 
 #subtitle {
-  color: var(--soft);
+  flex: none;
+  gap: 7px;
+}
+
+form:not(.adding) #subtitle::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--switch);
+}
+
+form:not(.adding) #subtitle.running::before {
+  background: var(--running);
 }
 
 h2 {
-  margin: 0 2px 8px;
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 3px 9px;
+  font-size: 16px;
   font-weight: 650;
 }
 
+h2 .glyph {
+  color: var(--accent);
+}
+
 section {
-  margin-bottom: 22px;
+  margin-bottom: 16px;
+}
+
+#details h2 {
+  margin: 0;
+}
+
+#fold {
+  border: none;
 }
 
 #added,
@@ -326,8 +495,13 @@ section {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 50px;
-  padding: 7px 14px;
+  min-height: 46px;
+  margin-inline: 16px;
+  padding-block: 6px;
+}
+
+label.row {
+  cursor: pointer;
 }
 
 .row:not([hidden]) ~ .row {
@@ -341,6 +515,7 @@ section {
 
 .row > .control {
   width: 54%;
+  min-width: 0;
   flex: none;
 }
 
@@ -356,7 +531,7 @@ section {
 }
 
 .notice {
-  padding-left: 32px;
+  padding-left: 18px;
 }
 
 [type="checkbox"] {
@@ -366,7 +541,7 @@ section {
   height: 24px;
   margin: 0;
   border-radius: 12px;
-  background: var(--edge);
+  background: var(--switch);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -396,9 +571,15 @@ footer {
   align-items: center;
   gap: 10px;
   min-height: 61px;
-  padding: 12px max(24px, 50% - 310px);
+  padding: 10px var(--inset);
+  overflow-wrap: anywhere;
+  font-size: 14px;
   border-top: 1px solid var(--line);
   background: var(--panel);
+}
+
+#hint {
+  color: var(--soft);
 }
 
 #message {
@@ -411,26 +592,24 @@ footer {
   display: none;
 }
 
-.adding .later,
-.adding #open,
-.adding #icon {
-  display: none;
+.adding .later {
+  display: none !important;
 }
 
 .adding {
   align-self: center;
   justify-self: center;
-  width: min(440px, 100% - 48px);
+  width: min(400px, 100% - 48px);
   max-height: 100%;
 }
 
 .adding .page {
   flex: 0 1 auto;
-  padding: 24px 4px 4px;
+  padding: 5px;
 }
 
 .adding header {
-  margin-bottom: 16px;
+  padding: 16px 5px;
 }
 
 .adding h1 {
@@ -451,7 +630,7 @@ footer {
   align-items: stretch;
   gap: 6px;
   padding: 0;
-  margin-bottom: 16px;
+  margin: 0 0 16px;
 }
 
 .adding .row ~ .row {
@@ -467,71 +646,128 @@ footer {
 }
 
 .adding footer {
-  padding: 8px 4px 24px;
+  padding: 6px 5px 12px;
   border: none;
   background: none;
 }
 
+.adding input:not([type="checkbox"]),
+.adding button {
+  min-height: 42px;
+  font-size: 15px;
+}
+
 .empty #picture {
   display: block;
-  width: 260px;
-  margin: 0 auto 24px;
+  flex: none;
+  width: 360px;
+  color: var(--accent);
+  margin: 0 auto 12px;
+}
+
+#picture text {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 550;
 }
 
 .empty header {
   text-align: center;
+  padding-bottom: 26px;
 }
 
-.empty #subtitle {
-  margin-top: 6px;
+.empty h1 {
+  font-size: 30px;
 }
 
-#picture .window {
-  fill: var(--panel);
-  stroke: var(--edge);
+.empty .heading p {
+  margin-top: 8px;
+  font-size: 16px;
 }
 
-#picture path {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
+.empty footer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
 }
 
-#picture .detail {
-  stroke: var(--line);
+.empty #message:not(:empty) {
+  margin-bottom: 10px;
 }
 
-#picture .link {
-  stroke: var(--accent);
-}
-
-#picture .other {
-  fill: var(--edge);
-}
-
-#picture .chosen {
-  fill: var(--accent);
-}
-
-#picture text {
-  fill: var(--soft);
-  font-size: 13px;
-}
-
-@media (max-width: 760px) {
+@media (max-width: 800px) {
   body {
-    grid-template-columns: 190px 1fr;
+    grid-template-columns: 190px minmax(0, 1fr);
+    --inset: 16px;
   }
 
-  .page,
-  footer {
-    padding-inline: 16px;
+  nav {
+    padding-inline: 7px;
+  }
+
+  .item {
+    font-size: 14px;
+    gap: 8px;
+  }
+
+  header {
+    padding-block: 15px;
+  }
+
+  #domain,
+  #open .glyph {
+    display: none;
+  }
+
+  h1 {
+    font-size: 19px;
+  }
+
+  #icon {
+    width: 38px;
+    height: 38px;
+    padding: 2px;
+    margin-right: 0;
+  }
+
+  .row {
+    margin-inline: 12px;
+    gap: 10px;
+  }
+
+  form:not(.adding) select,
+  main select {
+    max-width: 55%;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+
+  #details .buttons {
+    max-width: 60%;
   }
 }
 
-@media (max-height: 560px) {
+@media (max-height: 650px) {
   .empty #picture {
     display: none;
+  }
+
+  .brand {
+    margin: 12px 9px;
+    font-size: 20px;
+  }
+
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .item {
+    min-height: 40px;
+  }
+
+  .empty header {
+    padding-block: 12px;
   }
 }
 
