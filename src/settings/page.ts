@@ -38,6 +38,8 @@ let named = false;
 let problem = "";
 let justSaved = false;
 let saving = false;
+/** Counts the changes in General, to recognise answers that are already old. */
+let presses = 0;
 let savedTimer: ReturnType<typeof setTimeout> | undefined;
 /** Where the user was going when the unsaved changes got in the way. */
 let next: (() => void) | undefined;
@@ -336,14 +338,17 @@ function ownName(id: string) {
 }
 
 async function refresh() {
+  const before = presses;
   state = await asomo.state();
-  autostart.checked = state.autostart;
-  menuEntry.checked = state.menuEntry ?? false;
   find("menu-entry-row").hidden = state.menuEntry === undefined;
   document.documentElement.lang = state.language;
   for (const element of document.querySelectorAll<HTMLElement>("[data-text]")) {
     element.textContent = text(element.dataset.text ?? "");
   }
+  // The user has changed something since. That change refreshes the page again.
+  if (before !== presses) return;
+  autostart.checked = state.autostart;
+  menuEntry.checked = state.menuEntry ?? false;
   const options = state.languages.map((id) => new Option(ownName(id), id));
   language.replaceChildren(new Option(text("language_system"), ""), ...options);
   language.value = state.chosenLanguage ?? "";
@@ -393,16 +398,19 @@ find("show-general").addEventListener("click", () => {
   });
 });
 autostart.addEventListener("change", async () => {
+  presses++;
   const result = await asomo.setAutostart(autostart.checked);
   find("general-message").textContent = result?.problem ?? "";
   await refresh();
 });
 menuEntry.addEventListener("change", async () => {
+  presses++;
   const result = await asomo.setMenuEntry(menuEntry.checked);
   find("general-message").textContent = result?.problem ?? "";
   await refresh();
 });
 language.addEventListener("change", async () => {
+  presses++;
   const result = await asomo.setLanguage(language.value || undefined);
   await refresh();
   showList();

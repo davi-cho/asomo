@@ -188,6 +188,34 @@ test("a website that does not start waits in the settings window", async () => {
   expect(await session.current().icons()).toEqual([]);
 });
 
+test("an old answer does not move a switch that was just pressed", async () => {
+  const home = createHome({ mail: {} });
+  const app = session.openByUser(home);
+  await ready(app);
+  await click(app, "show-general");
+  const moved = await app.settings(`(async () => {
+    document.getElementById("autostart").click();
+    // By now, the page has asked for the state again.
+    await asomo.setAutostart(true);
+    // A slow computer: the answer arrives, but the page is busy and the user presses first.
+    for (const end = Date.now() + 300; Date.now() < end; );
+    const field = document.getElementById("menu-entry");
+    field.click();
+    for (const end = Date.now() + 300; Date.now() < end; ) {
+      await new Promise((resolve) => {
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = resolve;
+        port2.postMessage(0);
+      });
+      if (!field.checked) return true;
+    }
+    return false;
+  })()`);
+  expect(moved).toBe(false);
+  const menuEntry = join(home, "data/applications/asomo.desktop");
+  await expect.poll(() => existsSync(menuEntry), eventually).toBe(true);
+});
+
 test("a website chosen while saving is shown afterwards", async () => {
   const app = session.launch(createHome({ mail: {}, chat: {} }));
   await icons().toEqual(["chat", "mail"]);
