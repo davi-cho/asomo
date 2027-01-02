@@ -309,7 +309,8 @@ describe("capabilities", () => {
     await expect.poll(notices, eventually).toEqual(["Descarga completada", "Descarga completada"]);
     const folder = join(home, "Descargas");
     const files = readdirSync(folder).sort();
-    expect(files).toEqual(["report (1).txt", "report.txt"]);
+    // Chromium takes the next free number for a moment, so the second download may skip it.
+    expect(files).toEqual([expect.stringMatching(/^report \(\d\)\.txt$/), "report.txt"]);
     expect(files.map((file) => readFileSync(join(folder, file), "utf8")).sort()).toEqual([
       "first",
       "second",
