@@ -1,6 +1,6 @@
 # Maintainer: David Choque Llanos <62396073+davi-cho@users.noreply.github.com>
 pkgname=asomo-bin
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Websites as tray applications"
 arch=(x86_64)
@@ -15,7 +15,7 @@ options=(!strip !debug)
 source=("asomo-$pkgver.deb::$url/releases/download/v$pkgver/Asomo-amd64.deb"
   "LICENSE-$pkgver::https://raw.githubusercontent.com/davi-cho/asomo/v$pkgver/LICENSE")
 noextract=("asomo-$pkgver.deb")
-sha256sums=('62e99a5c118f98ddc9ae07e4dece694c101c1665762c67b8c40e65fa9577b44e'
+sha256sums=('40aecb655fa9d7ddc0e823a7f04cfabf31e925ee0d7f94527d9d94419d68c697'
   '1d55523854d0f6c18c0e4decb3eec08d4f6368543c403ef9aa4159fe11e1a489')
 
 package() {
